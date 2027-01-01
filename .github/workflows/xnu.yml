@@ -34,8 +34,8 @@ env:
 
 jobs:
   build:
-    # Upgraded to macos-14 (Apple Silicon M1) for faster queuing and build times
-    runs-on: macos-14
+    # Use macos-latest to get the most recent supported runner (avoiding deprecated versions)
+    runs-on: macos-latest
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
