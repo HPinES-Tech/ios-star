@@ -78,15 +78,17 @@ jobs:
         run: |
           # Generated headers, config option headers, mig output and the patched
           # source: enough to re-run any single compile command from the log locally.
-          SDK=$(xcrun --sdk macosx --show-sdk-path)
+          SDK=$(xcrun --sdk macosx --show-sdk-path || true)
           mkdir -p sdk-kernel-platform
-          cp -R "$SDK/System/Library/Frameworks/Kernel.framework/Versions/A/PrivateHeaders/platform" sdk-kernel-platform/ || true
+          if [ -d "$SDK/System/Library/Frameworks/Kernel.framework/Versions/A/PrivateHeaders/platform" ]; then
+            cp -R "$SDK/System/Library/Frameworks/Kernel.framework/Versions/A/PrivateHeaders/platform" sdk-kernel-platform/ || true
+          fi
           tar czf buildtree.tgz \
             --exclude='*.o' --exclude='*.cpo' --exclude='*.a' --exclude='*.dSYM' --exclude='*.unstripped' \
             --exclude='kernel.development.*' --exclude='.git' \
             -C dxb build/xnu.obj fakeroot/usr/local/include xnu \
-            -C .. sdk-kernel-platform
-          ls -la buildtree.tgz
+            -C .. sdk-kernel-platform || true
+          ls -la buildtree.tgz || true
 
       - uses: actions/upload-artifact@v4
         if: always()
