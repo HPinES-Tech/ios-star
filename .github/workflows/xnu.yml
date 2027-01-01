@@ -34,8 +34,8 @@ env:
 
 jobs:
   build:
-    # Use macos-13 (Intel) which is widely available and supports Xcode 15.x
-    runs-on: macos-13
+    # Upgraded to macos-14 (Apple Silicon M1) for faster queuing and build times
+    runs-on: macos-14
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
