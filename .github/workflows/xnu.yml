@@ -34,8 +34,9 @@ env:
 
 jobs:
   build:
-    # Use macos-latest to get the most recent supported runner (avoiding deprecated versions)
-    runs-on: macos-latest
+    # macos-14 still ships Xcode 15.x: its iig matches the xnu-8796 IORPC ABI
+    # (Xcode 16's iig emits IORPC.kernelContent, which this xnu lacks)
+    runs-on: macos-14
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
@@ -47,7 +48,7 @@ jobs:
           git -C dxb checkout -q FETCH_HEAD
           # 12.5-14.3 use the top-level patches dir; ours go next to blacktop's
           cp xnu/patches/*.patch xnu/patches/*.sh dxb/patches/
-          # libfirehose_kernel is built arm64e-only; the STAR kernel is plain arm64
+          # libfirehose_kernel is built arm64e-only; the SWEET kernel is plain arm64
           sed -i '' 's/ARCHS="x86_64 arm64e" VALID_ARCHS="x86_64 arm64e"/ARCHS="x86_64 arm64e arm64" VALID_ARCHS="x86_64 arm64e arm64"/' dxb/build.sh
           grep -c 'VALID_ARCHS="x86_64 arm64e arm64"' dxb/build.sh
           ls dxb/patches
@@ -101,7 +102,6 @@ jobs:
         if: always()
         run: |
           mkdir -p out/kdk-libs
-          # Cố gắng tìm KDK libs, nếu không thấy thì tạo file log rỗng thay vì để lỗi đường dẫn
           shopt -s nullglob
           libs=(/Library/Developer/KDKs/*/System/Library/KernelSupport/lib*.a)
           if [ ${#libs[@]} -gt 0 ]; then
